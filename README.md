@@ -4,7 +4,7 @@ XSD 1.0 / **1.1** **parse / generate / validate** for [`schema-protocol`](https:
 
 | System | Role | OCI |
 |--------|------|-----|
-| `schema-protocol-xsd` (`stack-schema-xsd`) | XSD emit + load + compile → CLOS schema-class | **0.1.4** |
+| `schema-protocol-xsd` (`stack-schema-xsd`) | XSD emit + load + compile → CLOS schema-class | **0.2.0** |
 
 `schema-protocol` owns models / validate / dump. This package owns **XSD documents**.
 

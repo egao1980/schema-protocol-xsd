@@ -3,6 +3,8 @@
 (defvar +xsd-ns+ "http://www.w3.org/2001/XMLSchema")
 (defvar +xsd-vc-ns+ "http://www.w3.org/2007/XMLSchema-versioning")
 
+(defvar +xsi-ns+ "http://www.w3.org/2001/XMLSchema-instance")
+
 (defun local-name (name)
   (xml-local-name name))
 
@@ -47,16 +49,21 @@
     ((numberp value) (princ-to-string value))
     (t nil)))
 
+(defun xsi-attribute-p (attr local)
+  "ATTR is {XSI}LOCAL, whatever prefix; an undeclared xsi: prefix counts too."
+  (and (string= (xml-attribute-local-name attr) local)
+       (let ((uri (xml-attribute-namespace-uri attr)))
+         (if (and uri (plusp (length uri)))
+             (string= uri +xsi-ns+)
+             (equal (xml-attribute-prefix attr) "xsi")))))
+
 (defun skip-instance-attribute-p (attr)
   (let ((q (xml-qname attr))
-        (local (xml-attribute-local-name attr))
         (prefix (xml-attribute-prefix attr)))
     (or (string= q "xmlns")
-        (and prefix (string-equal prefix "xmlns"))
+        (equal prefix "xmlns")
         (and (>= (length q) 6) (string= q "xmlns:" :end1 6))
-        (string-equal q "xsi:nil")
-        (and (string-equal local "nil")
-             (or (null prefix) (string-equal prefix "xsi"))))))
+        (xsi-attribute-p attr "nil"))))
 
 (defun instance-attributes (elem)
   (loop for a in (xml-element-attributes elem)
@@ -67,9 +74,13 @@
 (defun elem-to-value (elem)
   "XML element → hash-table / string / :null / vector of repeating children.
    Attributes become @-prefixed keys."
-  (when (or (string-equal (xml-attr elem "nil") "true")
-            (string-equal (xml-attr elem "xsi:nil") "true"))
-    (return-from elem-to-value :null))
+  (let ((nil-attr (find-if (lambda (a) (xsi-attribute-p a "nil"))
+                           (xml-element-attributes elem))))
+    (when (and nil-attr
+               (member (string-trim '(#\Space #\Tab #\Newline #\Return)
+                                    (xml-attribute-value nil-attr))
+                       '("true" "1") :test #'string=))
+      (return-from elem-to-value :null)))
   (let ((elems (remove-if-not #'xml-element-p (xml-element-children elem)))
         (attrs (instance-attributes elem)))
     (if (and (null elems) (null attrs))
