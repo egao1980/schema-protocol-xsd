@@ -11,7 +11,7 @@
 (defun detect-version (root)
   (let ((v (and (xml-element-p root) (xml-attr root "version")))
         (min (and (xml-element-p root)
-                  (or (xml-attr root "vc:minVersion")
+                  (or (xml-attr-ns root +xsd-vc-ns+ "minVersion")
                       (xml-attr root "minVersion")))))
     (if (or (equal v "1.1") (equal min "1.1"))
         :1.1

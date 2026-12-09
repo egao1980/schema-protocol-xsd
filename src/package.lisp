@@ -10,6 +10,8 @@
 
 (defpackage #:schema-protocol-xsd
   (:use #:cl #:xml-protocol)
+  ;; xml-protocol 0.4.0 exports its own XPATH-ERROR; ours is an XSD-SCHEMA-ERROR.
+  (:shadow #:xpath-error)
   (:nicknames #:stack-schema-xsd)
   (:import-from #:closer-mop
                 #:ensure-class
