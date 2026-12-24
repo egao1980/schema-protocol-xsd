@@ -18,7 +18,8 @@
   :in-order-to ((test-op (test-op "schema-protocol-xsd/tests"))))
 
 (defsystem "schema-protocol-xsd/tests"
-  :depends-on ("schema-protocol-xsd" "rove")
+  :depends-on ("schema-protocol-xsd" (:version "rove" "0.15.1")
+               (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
